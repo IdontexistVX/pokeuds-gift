@@ -14,16 +14,21 @@ gifts. X, Y, Omega Ruby and Alpha Sapphire need nothing on the 3DS; the others n
 | Y | none needed | not yet, should work in theory |
 | Omega Ruby | none needed | yes, works |
 | Alpha Sapphire | none needed | not yet, should work in theory |
-| Sun | [make it from your own game](GUIDE.md#making-a-patch) | not yet, should work in theory |
+| Sun | in the release | not yet, should work in theory |
 | Moon | in the release | yes, works |
 | Ultra Sun | in the release | yes, works |
-| Ultra Moon | [make it from your own game](GUIDE.md#making-a-patch) | not yet, should work in theory |
+| Ultra Moon | in the release, **a best guess** | not yet, see below |
 
 **X, Y and Alpha Sapphire should work in theory:** they take gifts exactly as Omega Ruby does. None of the four signs its
 gifts, so there is nothing to patch. Nobody has tried these three on a real 3DS yet.
 
-**Sun and Ultra Moon should work in theory:** they use the same gift format and signature check as Moon and Ultra Sun, and
-their gifts are already in the release. Nobody has tried them on a real 3DS yet, and each needs its own patch.
+**Sun should work in theory:** its patch was made from a real copy of Sun v1.2, and came out identical to Moon's. Nobody has
+received a gift with it yet.
+
+**Ultra Moon's patch is a best guess:** it is a copy of Ultra Sun's, because Sun and Moon turned out to need the same one. It has not
+been checked against a real copy of Ultra Moon, so it may crash the game; back up your save first. **If you have Ultra Moon and this
+doesn't work, let us know** in an issue. You may have to dump your game's `.code` file and [run the patch tool on it](GUIDE.md#making-a-patch),
+then share the `code.ips` it makes.
 
 All downloads are on the [Releases page](../../releases/latest).
 
@@ -42,8 +47,8 @@ All downloads are on the [Releases page](../../releases/latest).
    **Mystery Gift > Receive Gift > Get via Local Wireless**. Your friend picks your game and a gift, and presses OK.
 4. Continue the game and collect the gift from the **delivery person in a Pokemon Center**.
 
-To undo it, delete `code.ips` from the game's folder in `/luma/titles/`: Moon is `0004000000175E00`, Ultra Sun is
-`00040000001B5000`. While the patch is on, the game does not accept local gifts signed by Nintendo.
+To undo it, delete `code.ips` from the game's folder in `/luma/titles/`: Sun is `0004000000164800`, Moon is
+`0004000000175E00`, Ultra Sun is `00040000001B5000`, Ultra Moon is `00040000001B5100`. While the patch is on, the game does not accept local gifts signed by Nintendo.
 
 ## I want to send gifts
 
@@ -71,8 +76,8 @@ that key and where it goes, no game code.
 The project's private key is not published. To sign your own gifts, make your own key pair with
 `patch_game.py --new-key`; then only games with *your* patch take them.
 
-**Can you help?** If you own X, Y or Alpha Sapphire, please try a gift and open an issue saying how it went. If you own Sun or Ultra Moon and have made and tried its patch, please open an issue with your `code.ips`. Never upload the
-dumped game code itself.
+**Can you help?** If you own X, Y, Alpha Sapphire, Sun or Ultra Moon, please try a gift and open an issue saying how it went,
+whether it worked or not. If a patch fails, make one from your own game and attach the `code.ips`. Never upload the dumped game code itself.
 
 ## Credits and licence
 
