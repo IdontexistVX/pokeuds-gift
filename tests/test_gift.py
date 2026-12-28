@@ -152,3 +152,20 @@ def test_the_patch_tool_knows_each_game(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["patch_game.py", str(dump), "--game", "us"])
     with pytest.raises(SystemExit):
         pg.main()
+
+
+def test_every_oras_way_fits_the_app():
+    import distributions6 as d
+    ways = [*d.WAYS.values(), *d.BY_NAME.values(), *(w for table in d.BY_LANGUAGE.values() for w in table.values())]
+    assert all(len(category) < 32 and len(where) <= 32 and where.isascii() for category, where in ways)
+    assert d.way(553, "ENG", "0553 XYORAS - Mac Hoopa (ENG)")[1].startswith("McDonald's")
+    assert d.way(553, "ENG", "0553 XYORAS - Harry Hoopa (ENG)")[1] == "Stores in Europe"
+
+
+def test_repeats_are_the_same_gift_only_for_gen_6():
+    import make_all as a
+    first = bytes(264)
+    later = bytes([1]) + bytes(0x4B) + bytes([9]) + bytes(0x1B) + bytes([7]) + bytes(264 - 0x69)
+    assert len(later) == 264
+    assert a.same_gift("oras", first, "x") == a.same_gift("oras", later, "x") != a.same_gift("oras", later, "y")
+    assert a.same_gift("sm", first, "x") != a.same_gift("sm", later, "x")

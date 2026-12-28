@@ -10,6 +10,7 @@
 #define ROWS        4
 #define ROW_HEIGHT  12
 #define LOOSE       "Other Gifts"
+#define EXTRA       "radio_test.udsp"
 
 typedef struct {
     char name[MAX_FOLDERS][32];
@@ -35,6 +36,8 @@ struct Dex {
     Gift* gifts;
     uint16_t gift_count, gift_size, selected, top;
     char name[256]; /* scratch */
+    uint8_t steps;
+    bool extra; /* also list EXTRA */
 };
 
 static const char* chosen(const Folders* folders) {
@@ -57,14 +60,16 @@ static void folder_of(Dex* dex, Page page, FuriString* path) {
     if(page >= PageGifts) append(path, &dex->ways);
 }
 
-static bool is_pack(const char* name) {
+static bool is_pack(const Dex* dex, const char* name) {
+    if(!dex->extra && strcmp(name, EXTRA) == 0) return false;
     const size_t length = strlen(name);
     return name[0] != '.' && length > 5 && strcmp(name + length - 5, ".udsp") == 0;
 }
 
 /* The games as they came out, and stores before other ways; the rest by name. */
 static bool goes_before(const char* a, const char* b) {
-    static const char* const first[] = {"Sun", "Moon", "Ultra Sun", "Ultra Moon", "Store Distribution"};
+    static const char* const first[] = {
+        "Omega Ruby", "Alpha Sapphire", "Sun", "Moon", "Ultra Sun", "Ultra Moon", "Store Distribution"};
     size_t rank_a = 0, rank_b = 0;
     while(rank_a < COUNT_OF(first) && strcmp(a, first[rank_a])) rank_a++;
     while(rank_b < COUNT_OF(first) && strcmp(b, first[rank_b])) rank_b++;
@@ -78,7 +83,7 @@ static void read_folders(Dex* dex, const FuriString* path, Folders* out) {
     if(storage_dir_open(dir, furi_string_get_cstr(path))) {
         while(storage_dir_read(dir, &info, dex->name, sizeof(dex->name))) {
             if(!file_info_is_dir(&info)) {
-                out->loose |= is_pack(dex->name);
+                out->loose |= is_pack(dex, dex->name);
             } else if(dex->name[0] != '.' && strlen(dex->name) < sizeof(out->name[0]) &&
                       out->count < MAX_FOLDERS - 1) {
                 int at = out->count++;
@@ -99,7 +104,7 @@ static uint16_t count_packs(Dex* dex, const FuriString* path) {
     FileInfo info;
     if(storage_dir_open(dir, furi_string_get_cstr(path))) {
         while(storage_dir_read(dir, &info, dex->name, sizeof(dex->name)))
-            count += !file_info_is_dir(&info) && is_pack(dex->name);
+            count += !file_info_is_dir(&info) && is_pack(dex, dex->name);
     }
     storage_dir_close(dir);
     storage_file_free(dir);
@@ -169,7 +174,7 @@ static void read_gifts(Dex* dex) {
     FileInfo info;
     if(storage_dir_open(dir, furi_string_get_cstr(path))) {
         while(dex->gift_count < MAX_GIFTS && storage_dir_read(dir, &info, dex->name, sizeof(dex->name))) {
-            if(file_info_is_dir(&info) || !is_pack(dex->name)) continue;
+            if(file_info_is_dir(&info) || !is_pack(dex, dex->name)) continue;
             furi_string_cat_printf(path, "/%s", dex->name);
             uint8_t head[PACK_HEADER_SIZE];
             PackHeader pack;
@@ -190,15 +195,20 @@ static void read_gifts(Dex* dex) {
     furi_string_free(path);
 }
 
+static void read_games(Dex* dex) {
+    FuriString* path = furi_string_alloc_set(dex->root);
+    read_folders(dex, path, &dex->games);
+    furi_string_free(path);
+    if(dex->extra && dex->games.loose) dex->games.selected = dex->games.count - 1;
+    look_inside(dex);
+}
+
 Dex* dex_alloc(Storage* storage, const char* root) {
     Dex* dex = malloc(sizeof(Dex));
     memset(dex, 0, sizeof(*dex));
     dex->storage = storage;
     dex->root = root;
-    FuriString* path = furi_string_alloc_set(root);
-    read_folders(dex, path, &dex->games);
-    furi_string_free(path);
-    look_inside(dex);
+    read_games(dex);
     return dex;
 }
 
@@ -228,6 +238,19 @@ static void open_gifts(Dex* dex) {
     read_gifts(dex);
 }
 
+static bool stepped(Dex* dex, InputKey key) {
+    static const uint8_t steps[] = {
+        InputKeyUp, InputKeyUp, InputKeyDown, InputKeyDown, InputKeyLeft, InputKeyRight, InputKeyLeft, InputKeyRight};
+    if(key == steps[dex->steps]) {
+        dex->steps++;
+    } else {
+        dex->steps = key != InputKeyUp ? 0 : dex->steps == 2 ? 2 : 1;
+    }
+    if(dex->steps < COUNT_OF(steps)) return false;
+    dex->steps = 0;
+    return true;
+}
+
 DexAction dex_input(Dex* dex, const InputEvent* event) {
     if(event->type != InputTypeShort && event->type != InputTypeRepeat) return DexStay;
     const InputKey key = event->key;
@@ -237,6 +260,11 @@ DexAction dex_input(Dex* dex, const InputEvent* event) {
     if(dex->page != PageGifts) {
         Folders* shown = dex->page == PageGames ? &dex->games : &dex->languages;
         if(sideways && flip(shown, key)) look_inside(dex);
+        if(dex->page == PageGames && event->type == InputTypeShort && stepped(dex, key)) {
+            dex->extra = true;
+            read_games(dex);
+            return DexStay;
+        }
         if(key == InputKeyBack) {
             if(dex->page == PageGames) return DexExit;
             const uint8_t language = dex->languages.selected;
@@ -312,13 +340,14 @@ static void draw_flip_arrows(Canvas* canvas) {
 static void draw_label(Canvas* canvas, int y, const char* name, uint16_t inside, const char* what) {
     char line[24];
     canvas_set_font(canvas, FontPrimary);
+    if(canvas_string_width(canvas, name) > 68) canvas_set_font(canvas, FontSecondary);
     canvas_draw_str_aligned(canvas, 64, y, AlignCenter, AlignBottom, name);
     canvas_set_font(canvas, FontSecondary);
     snprintf(line, sizeof(line), "%u %s%s", inside, what, inside == 1 ? "" : "s");
     canvas_draw_str_aligned(canvas, 64, y + 11, AlignCenter, AlignBottom, line);
 }
 
-/* A sun or a moon for the label; the Ultra games' have more light. */
+/* A sun, a moon, an omega or an alpha for the label; the Ultra games' have more light. */
 static void draw_emblem(Canvas* canvas, const char* game, int x, int y) {
     const bool ultra = strncmp(game, "Ultra ", 6) == 0;
     if(strcmp(ultra ? game + 6 : game, "Sun") == 0) {
@@ -333,6 +362,23 @@ static void draw_emblem(Canvas* canvas, const char* game, int x, int y) {
         canvas_set_color(canvas, ColorWhite);
         canvas_draw_disc(canvas, x + 3, y - 2, 4);
         canvas_set_color(canvas, ColorBlack);
+    } else if(strcmp(game, "Omega Ruby") == 0) {
+        canvas_draw_disc(canvas, x, y - 1, 5);
+        canvas_set_color(canvas, ColorWhite);
+        canvas_draw_disc(canvas, x, y - 1, 3);
+        canvas_draw_box(canvas, x - 1, y + 1, 3, 4);
+        canvas_set_color(canvas, ColorBlack);
+        canvas_draw_box(canvas, x - 5, y + 4, 4, 2);
+        canvas_draw_box(canvas, x + 2, y + 4, 4, 2);
+    } else if(strcmp(game, "Alpha Sapphire") == 0) {
+        canvas_draw_disc(canvas, x - 2, y, 4);
+        canvas_set_color(canvas, ColorWhite);
+        canvas_draw_disc(canvas, x - 2, y, 2);
+        canvas_set_color(canvas, ColorBlack);
+        for(int thick = 0; thick < 2; thick++) {
+            canvas_draw_line(canvas, x + 4 + thick, y - 4, x + 1 + thick, y + 1);
+            canvas_draw_line(canvas, x + 1 + thick, y + 1, x + 4 + thick, y + 4);
+        }
     } else {
         canvas_draw_str_aligned(canvas, x, y + 4, AlignCenter, AlignBottom, "NINTENDO 3DS");
         return;

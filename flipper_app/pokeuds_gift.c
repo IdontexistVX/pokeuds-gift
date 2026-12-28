@@ -81,9 +81,9 @@ static void draw_waves(Canvas* canvas, int x, int y, uint32_t tick) {
 
 static void draw_gate(Canvas* canvas, const Model* m) {
     draw_title(canvas, "READ THIS FIRST", 0, false);
-    canvas_draw_str(canvas, 3, 23, "Gifts only work if your game:");
-    canvas_draw_str(canvas, 3, 33, "1. is updated to v1.2");
-    canvas_draw_str(canvas, 3, 43, "2. has the gift patch in Luma");
+    canvas_draw_str(canvas, 3, 23, "Sun, Moon + Ultra need");
+    canvas_draw_str(canvas, 3, 33, "v1.2 and the patch in Luma.");
+    canvas_draw_str(canvas, 3, 43, "Omega R. + Alpha S.: no patch");
     if(m->gate_seconds) {
         char line[24];
         snprintf(line, sizeof(line), "Please read... %u", m->gate_seconds);

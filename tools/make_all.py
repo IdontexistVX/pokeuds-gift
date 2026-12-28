@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make a pack of every event card the Gen 7 games can receive, as the Flipper app browses them:
+"""Make a pack of every event card Omega Ruby, Alpha Sapphire and the Gen 7 games can receive, as the Flipper app browses them:
 packs/Ultra Sun/English/Store Distribution/Ultra Shiny Poipole 0667.udsp
 
     python tools/make_all.py            (cards from gallery/, a clone of projectpokemon/EventsGallery)
@@ -12,22 +12,32 @@ from pathlib import Path
 
 import make_gift as mg
 from distributions import NOTES, way
+from distributions6 import NOTES as NOTES6, way as way6
 
 LANGUAGES = {"ENG": "English", "FRE": "French", "GER": "German", "ITA": "Italian", "SPA": "Spanish",
              "JPN": "Japanese", "KOR": "Korean"}
 CARDS = mg.ROOT / "gallery/Released/Gen 7/3DS/Wondercards"
+CARDS6 = mg.ROOT / "gallery/Released/Gen 6/Wondercards"
 # game: (name, its bit in the full file, make_gift.py's game)
-GAME = {"sun": ("Sun", 1, "sm"), "moon": ("Moon", 2, "sm"), "us": ("Ultra Sun", 4, "usum"), "um": ("Ultra Moon", 8, "usum")}
+GAME = {"or": ("Omega Ruby", 8, "oras"), "as": ("Alpha Sapphire", 4, "oras"),
+        "sun": ("Sun", 1, "sm"), "moon": ("Moon", 2, "sm"), "us": ("Ultra Sun", 4, "usum"), "um": ("Ultra Moon", 8, "usum")}
+
+TYPOS = {"Vaporean": "Vaporeon", "PGLD": "PGL D", "Gescheck": "Geschenk", "Masterball": "Master Ball",
+         "(GF) Mew (20th anniversary bundle)": "Mew (20th anniversary)"}
 
 
 def name_of(stem: str) -> str:
     """'0667 USUM - Ultra Shiny Poipole (ENG)' -> 'Ultra Shiny Poipole'. The Flipper draws ASCII only, so a trainer's
     Japanese or Korean name is dropped; the Pokemon's is in English."""
-    text = re.sub(r"^\S+[\s-]+[A-Z]+\s+-\s*", "", stem)
-    text = re.sub(r"\s*\([A-Z]{3}\)$", "", text).replace("&", "+").replace("\u2606", " Star")
+    text = re.sub(r"^\S+[\s-]+[A-Z]+\s*-\s*", "", stem)
+    text = unicodedata.normalize("NFKC", text)
+    text = re.sub(r"\s*\([A-Z]{3}\)(?: \(P\))?", "", text).replace("&", "+").replace("\u2606", " Star")
     text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
     text = " ".join(re.sub(r"[^A-Za-z0-9 .,'()+-]", " ", text).split())
-    return re.sub(r"^(Item|\(Trainer\)) ", "", text)   # the icon says item; (Trainer) is the player's own name
+    text = re.sub(r"^(Item|\(Trainer\)|P(?= [A-Z])|tv|\d+(?= Shiny)) ", "", text)   # the icon says item; (Trainer) is the
+    for wrong, right in TYPOS.items():                                             # player's own name; the rest is left
+        text = text.replace(wrong, right)                                          # of a trainer's
+    return text
 
 
 def fit(name: str, note: str, size: int = 32) -> str:
@@ -41,22 +51,44 @@ def fit(name: str, note: str, size: int = 32) -> str:
     return name[:size - len(note)].strip() + note
 
 
+def cards(game: str, code: str) -> list[tuple[Path, bytes]]:
+    """A game's cards in a language, as full files. Many Generation VI cards are known only without the full file."""
+    _, bit, kind = GAME[game]
+    folder, found = (CARDS6 if kind == "oras" else CARDS) / code, []
+    for path in sorted(folder.glob("*.wc?full")):
+        data = path.read_bytes()
+        if data[0] & bit:
+            found.append((path, data))
+    if kind == "oras":
+        for path in sorted(folder.glob("*.wc6")):
+            if "ORAS" in path.stem.split(" - ")[0] and not path.with_suffix(".wc6full").exists():
+                found.append((path, mg.load_full(path, kind)))
+    return sorted(found)
+
+
+def same_gift(kind: str, card: bytes, where: str) -> tuple:
+    """Equal for cards that give the same thing: without the redeem limit and, for Generation VI, whose gifts were often
+    repeated weekly at one place, the card's number and date and the trainer ID made from it."""
+    if kind == "oras":
+        return where, card[2:0x4C], card[0x50:0x52], card[0x53:0x68], card[0x6C:]
+    return card[:0x52], card[0x53:]
+
+
 def make_game(game: str) -> None:
-    title, bit, kind = GAME[game]
+    title, _, kind = GAME[game]
     for code, language in LANGUAGES.items():
         folder = mg.ROOT / "packs" / title / language
         for old in folder.glob("*/*.udsp"):
             old.unlink()
         made, seen = 0, set()
-        for card in sorted((CARDS / code).glob("*.wc7full")):
-            data = card.read_bytes()
-            gift = data[0x208:0x25A] + data[0x25B:]     # without the redeem limit, some cards' only difference
-            if not data[0] & bit or gift in seen:       # the gallery has some cards twice
+        for card, data in cards(game, code):
+            number = int(card.stem.split()[0])
+            category, where = way6(number, code, card.stem) if kind == "oras" else way(number, code)
+            gift = same_gift(kind, data[0x208:], where)
+            if gift in seen:       # the gallery has some cards twice
                 continue
             seen.add(gift)
-            number = int(card.stem.split()[0])
-            name = fit(name_of(card.stem), NOTES.get(number, ""))
-            category, where = way(number, code)
+            name = fit(name_of(card.stem), (NOTES6 if kind == "oras" else NOTES).get(number, ""))
             (folder / category).mkdir(parents=True, exist_ok=True)
             out = folder / category / f"{name} {number:04d}.udsp"
             n = 2
@@ -73,7 +105,7 @@ def make_game(game: str) -> None:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--game", choices=GAME, action="append", help="only this game (default: all four)")
+    p.add_argument("--game", choices=GAME, action="append", help="only this game (default: all six)")
     for game in p.parse_args().game or GAME:
         make_game(game)
     return 0
