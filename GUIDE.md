@@ -82,10 +82,10 @@ Copy with qFlipper's file manager (or a card reader):
 
 | file | to |
 |---|---|
-| `dist/pokeuds_gift.fap` | `SD Card/apps/GPIO/` |
+| `dist/pokeuds_gift_official_88.2.fap` | `SD Card/apps/GPIO/` |
 | the folders in `packs/` | `SD Card/apps_data/pokeuds_gift/` |
 
-`pokeuds_gift.fap` is built for Momentum (API 87.1); `pokeuds_gift_official_88.2.fap` is for official firmware 1.5.1. If the
+`pokeuds_gift_official_88.2.fap` is for official firmware (tested on 1.5.1); `pokeuds_gift.fap` is built for Momentum (API 87.1). If the
 Flipper says the API does not match, rebuild (below).
 
 ### 4. Check it
