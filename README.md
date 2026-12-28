@@ -6,7 +6,7 @@ Alpha Sapphire, Sun, Moon, Ultra Sun and Ultra Moon. The 3DS receives them over 
 **No Flipper Zero? You only need one friend who has one.** Any Flipper running this app can send you
 gifts. X, Y, Omega Ruby and Alpha Sapphire need nothing on the 3DS; the others need a patch once, and everybody's uses the same key.
 
-![Choosing a game](docs/games.png)
+![Picking Ultra Sun and sending Shiny Poipole from the Flipper](docs/demo.gif)
 
 | game | patch | tried on a real 3DS |
 |---|---|---|
