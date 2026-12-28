@@ -69,7 +69,7 @@ static bool is_pack(const Dex* dex, const char* name) {
 /* The games as they came out, and stores before other ways; the rest by name. */
 static bool goes_before(const char* a, const char* b) {
     static const char* const first[] = {
-        "Omega Ruby", "Alpha Sapphire", "Sun", "Moon", "Ultra Sun", "Ultra Moon", "Store Distribution"};
+        "X", "Y", "Omega Ruby", "Alpha Sapphire", "Sun", "Moon", "Ultra Sun", "Ultra Moon", "Store Distribution"};
     size_t rank_a = 0, rank_b = 0;
     while(rank_a < COUNT_OF(first) && strcmp(a, first[rank_a])) rank_a++;
     while(rank_b < COUNT_OF(first) && strcmp(b, first[rank_b])) rank_b++;
@@ -347,7 +347,7 @@ static void draw_label(Canvas* canvas, int y, const char* name, uint16_t inside,
     canvas_draw_str_aligned(canvas, 64, y + 11, AlignCenter, AlignBottom, line);
 }
 
-/* A sun, a moon, an omega or an alpha for the label; the Ultra games' have more light. */
+/* An X, a Y, an omega, an alpha, a sun or a moon for the label; the Ultra games' have more light. */
 static void draw_emblem(Canvas* canvas, const char* game, int x, int y) {
     const bool ultra = strncmp(game, "Ultra ", 6) == 0;
     if(strcmp(ultra ? game + 6 : game, "Sun") == 0) {
@@ -362,6 +362,18 @@ static void draw_emblem(Canvas* canvas, const char* game, int x, int y) {
         canvas_set_color(canvas, ColorWhite);
         canvas_draw_disc(canvas, x + 3, y - 2, 4);
         canvas_set_color(canvas, ColorBlack);
+    } else if(strcmp(game, "X") == 0 || strcmp(game, "Y") == 0) {
+        for(int thick = 0; thick < 3; thick++) {
+            const int left = x - 6 + thick, right = x + 4 + thick;
+            if(game[0] == 'X') {
+                canvas_draw_line(canvas, left, y - 5, right, y + 5);
+                canvas_draw_line(canvas, right, y - 5, left, y + 5);
+            } else {
+                canvas_draw_line(canvas, left, y - 5, x - 1 + thick, y);
+                canvas_draw_line(canvas, right, y - 5, x - 1 + thick, y);
+                canvas_draw_line(canvas, x - 1 + thick, y, x - 1 + thick, y + 5);
+            }
+        }
     } else if(strcmp(game, "Omega Ruby") == 0) {
         canvas_draw_disc(canvas, x, y - 1, 5);
         canvas_set_color(canvas, ColorWhite);

@@ -1,24 +1,26 @@
 # PokeUDS Gift
 
-Send Pokemon Mystery Gifts to a 3DS from a Flipper Zero with its Wi-Fi Developer Board, for Omega Ruby, Alpha Sapphire,
-Sun, Moon, Ultra Sun and Ultra Moon. The 3DS receives them over the games' own **Get via Local Wireless**.
+Send Pokemon Mystery Gifts to a 3DS from a Flipper Zero with its Wi-Fi Developer Board, for X, Y, Omega Ruby,
+Alpha Sapphire, Sun, Moon, Ultra Sun and Ultra Moon. The 3DS receives them over the games' own **Get via Local Wireless**.
 
 **No Flipper Zero? You only need one friend who has one.** Any Flipper running this app can send you
-gifts. Omega Ruby and Alpha Sapphire should need nothing on the 3DS; the others need a patch once, and everybody's uses the same key.
+gifts. X, Y, Omega Ruby and Alpha Sapphire need nothing on the 3DS; the others need a patch once, and everybody's uses the same key.
 
 ![Choosing a game](docs/games.png)
 
 | game | patch | tried on a real 3DS |
 |---|---|---|
-| Omega Ruby | none needed | not yet, should work in theory |
+| X | none needed | not yet, should work in theory |
+| Y | none needed | not yet, should work in theory |
+| Omega Ruby | none needed | yes, works |
 | Alpha Sapphire | none needed | not yet, should work in theory |
 | Sun | [make it from your own game](GUIDE.md#making-a-patch) | not yet, should work in theory |
 | Moon | in the release | yes, works |
 | Ultra Sun | in the release | yes, works |
 | Ultra Moon | [make it from your own game](GUIDE.md#making-a-patch) | not yet, should work in theory |
 
-**Omega Ruby and Alpha Sapphire should work in theory:** their gifts carry no signature, so there is nothing to patch, and
-the 3DS should not need Luma. Nobody has tried them on a real 3DS yet.
+**X, Y and Alpha Sapphire should work in theory:** they take gifts exactly as Omega Ruby does. None of the four signs its
+gifts, so there is nothing to patch. Nobody has tried these three on a real 3DS yet.
 
 **Sun and Ultra Moon should work in theory:** they use the same gift format and signature check as Moon and Ultra Sun, and
 their gifts are already in the release. Nobody has tried them on a real 3DS yet, and each needs its own patch.
@@ -27,7 +29,7 @@ All downloads are on the [Releases page](../../releases/latest).
 
 ## I want to receive gifts
 
-**Omega Ruby or Alpha Sapphire:** back up your save if you can, then go straight to step 3.
+**X, Y, Omega Ruby or Alpha Sapphire:** back up your save if you can, then go straight to step 3.
 
 **Sun, Moon, Ultra Sun or Ultra Moon:** you need a 3DS with [Luma3DS](https://3ds.hacks.guide/) and your own copy of the game, cartridge or digital, **updated to v1.2**.
 
@@ -49,7 +51,7 @@ You need a Flipper Zero with an SD card and the official Wi-Fi Developer Board (
 
 1. **App:** copy the `.fap` for your firmware to `SD Card/apps/GPIO/`. `pokeuds_gift_momentum.fap` is for Momentum dev
    (API 87.1), `pokeuds_gift_official.fap` for official firmware (API 88.2). For others, [build it](GUIDE.md#rebuilding).
-2. **Gifts:** unpack `flipper_gifts.zip` onto the Flipper's SD card. It makes `apps_data/pokeuds_gift/`, with 2,606 gifts
+2. **Gifts:** unpack `flipper_gifts.zip` onto the Flipper's SD card. It makes `apps_data/pokeuds_gift/`, with 3,486 gifts
    sorted by game, language and how they were given out.
 3. **Board:** put `pokeuds_gift_board_esp32s2.bin` on the Wi-Fi board; see [the guide](GUIDE.md#2-put-the-firmware-on-the-wi-fi-board).
    It replaces what is there now (Black Magic, Marauder...), so make the backup first.
@@ -59,7 +61,7 @@ You need a Flipper Zero with an SD card and the official Wi-Fi Developer Board (
 
 ## How it works
 
-A gift is a Wonder Card, sent over and over in Wi-Fi beacons that the 3DS listens for. Omega Ruby and Alpha Sapphire check
+A gift is a Wonder Card, sent over and over in Wi-Fi beacons that the 3DS listens for. X, Y, Omega Ruby and Alpha Sapphire check
 only that it arrived intact.
 
 Sun, Moon, Ultra Sun and Ultra Moon only accept gifts signed with a private key that Nintendo never released. The patch replaces the 96-byte
@@ -69,7 +71,7 @@ that key and where it goes, no game code.
 The project's private key is not published. To sign your own gifts, make your own key pair with
 `patch_game.py --new-key`; then only games with *your* patch take them.
 
-**Can you help?** If you own Omega Ruby or Alpha Sapphire, please try a gift and open an issue saying how it went. If you own Sun or Ultra Moon and have made and tried its patch, please open an issue with your `code.ips`. Never upload the
+**Can you help?** If you own X, Y or Alpha Sapphire, please try a gift and open an issue saying how it went. If you own Sun or Ultra Moon and have made and tried its patch, please open an issue with your `code.ips`. Never upload the
 dumped game code itself.
 
 ## Credits and licence

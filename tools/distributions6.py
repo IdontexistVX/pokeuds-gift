@@ -1,4 +1,4 @@
-"""How each Omega Ruby / Alpha Sapphire event card was given out, by Wonder Card ID, which Generation VI counts anew.
+"""How each X/Y and Omega Ruby / Alpha Sapphire event card was given out, by Wonder Card ID, which Generation VI counts anew.
 From Bulbapedia's lists of Generation VI distributions (matched as in distributions.py) read 2026-12-27. A card given
 out in more than one way is filed under the first."""
 from distributions import BONUS, CENTER, EVENT, MERCH, MOVIE, ONLINE, STORE
@@ -28,6 +28,24 @@ _KTV = (ONLINE, "TV show code, Korea")
 _KLOTTE = (STORE, "Lotte stores and codes, Korea")
 
 WAYS = {
+    # X and Y only
+    1: (CENTER, _BIRTHDAY.format("2013-14")), 2: (MERCH, "CoroCoro magazine"), 3: (CENTER, "Pokemon Center Tokyo Bay"),
+    4: (EVENT, "Pokemon Tretta campaign, Japan"), 6: (EVENT, "Jump Festa 2014"), 8: (CENTER, "Christmas 2013, Japan"),
+    11: (MERCH, "CoroCoro magazine, Taiwan"), 12: (STORE, "Stores in Taiwan, HK party"), 15: (MERCH, "CoroCoro magazine"),
+    17: (STORE, "Comics Connection, Singapore"), 19: _PCJ, 20: _PCJ, 21: _TICKET, 22: (MOVIE, "Movie theaters, Japan"),
+    23: (MOVIE, "1000 Pokemon game, movie stage"), **dict.fromkeys(range(25, 33), (CENTER, "Battle Championship, Japan")),
+    33: (STORE, "AEON, Japan"), 34: (CENTER, "Tohoku, Tanabata 2014"), 36: _PCJ,
+    **dict.fromkeys(range(37, 43), (EVENT, "Pikachu Outbreak 2014")), 43: (ONLINE, "Facebook quiz, HK and others"),
+    44: (STORE, "Halloween 2014, Japan"), 45: (EVENT, "Pokemon Tretta machines, Japan"), 46: (MOVIE, "Movie tickets, Taiwan"),
+    47: (MOVIE, "Movie tickets, Taiwan"), 49: (EVENT, "Pokemon Day 2014, Singapore"), 501: _WALMART, 502: _WALMART,
+    504: _EUROPE, 510: (EVENT, "Australian Championships 2014"), 511: _NET, 512: (EVENT, "World Championships 2014"),
+    514: (EVENT, "Mirabilandia, Italy"), 515: _NET, 516: (STORE, "GAME UK, GameStop Germany"), 518: _GS, 523: _NET,
+    524: _BOTH, 525: _BOTH, 1001: _KMOVIE, 1002: (BONUS, "Buying X/Y, Korea"), 1004: (ONLINE, "Olleh TV, Korea"),
+    1005: (EVENT, "Spring Carnival 2014, Korea"),
+    **dict.fromkeys((1006, 1007, 1008, 1012, 1013, 1014), (EVENT, "Korean Championships 2014")), 1015: _KMOVIE,
+    1016: (BONUS, "Pre-ordering OR/AS, Korea"), 1019: (EVENT, "Pokemon Champion's Day, Korea"), 1501: _NET,
+    1502: (BONUS, "Buying X/Y at Tesco, UK"), 1503: _NET,
+    # Omega Ruby and Alpha Sapphire, many of them X and Y too
     48: (CENTER, _BIRTHDAY.format("2014-15")), 121: (CENTER, _BIRTHDAY.format("2015-16")),
     184: (CENTER, _BIRTHDAY.format("2016")),
     **dict.fromkeys(range(50, 58), _SCRAP), 58: (BONUS, "Buying OR/AS as a download"), 59: (BONUS, "OR/AS Double Pack"),
@@ -78,9 +96,9 @@ BY_LANGUAGE = {**dict.fromkeys(("ENG", "FRE", "SPA"), {547: _NET}),    # the Ame
 # One number, two releases: the American card, by a word in its name.
 BY_NAME = {(553, "Mac "): (STORE, "McDonald's, North America"), (556, "(US)"): _NET,
            **dict.fromkeys(((569, "(US)"), (570, "(US)"), (571, "(US)")), _NEWS),
-           **dict.fromkeys(((576, "XYZ"), (577, "XYZ"), (578, "XYZ")), _NET), (566, "(US)"): _GS}
+           **dict.fromkeys(((576, "XYZ"), (577, "XYZ"), (578, "XYZ")), _NET), (566, "(US)"): _GS, (511, "Paris"): (CENTER, "Pokemon Center Paris")}
 
-NOTES = {56: "2014", 57: "2014", 151: "2016", 152: "2016", 48: "2014-15", 121: "2015-16", 184: "2016", **dict.fromkeys(range(139, 145), "2016"), 108: "2015", 174: "2016", 1064: "League"}
+NOTES = {1: "2013-14", 56: "2014", 57: "2014", 151: "2016", 152: "2016", 48: "2014-15", 121: "2015-16", 184: "2016", **dict.fromkeys(range(139, 145), "2016"), 108: "2015", 174: "2016", 1064: "League"}
 
 
 def way(card_id: int, language: str, name: str) -> tuple[str, str]:

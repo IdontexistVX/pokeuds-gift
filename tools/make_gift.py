@@ -44,11 +44,10 @@ class GiftError(Exception):
     pass
 
 
-def full_from_card(card: bytes, game: str) -> bytes:
+def full_from_card(card: bytes, game: str, versions: int = 0) -> bytes:
     """The 784-byte file a distributor sends, from a bare .wc6/.wc7 (docs/mystery_gift.md, "The full file")."""
-    _, _, versions, _ = GAMES[game]
     full = bytearray(0x208) + card
-    full[0] = versions
+    full[0] = versions or GAMES[game][2]
     title = card[2:2 + 0x4A].decode("utf-16-le", "ignore").split("\0")[0]
     text = f"{title}\nwill be given to you as a gift!".encode("utf-16-le")
     full[4:4 + len(text)] = text
@@ -118,9 +117,9 @@ def use_own_key(path: Path) -> bool:
 
 
 def make(game: str, card: Path, key: Path | None = None, title: str | None = None, label: str = "",
-         where: str = "") -> bytes:
+         where: str = "", full: bytes | None = None) -> bytes:
     module, comm_id, _, name = GAMES[game]
-    full = load_full(card, game)
+    full = full or load_full(card, game)
     if module is gen7:
         if key or not use_own_key(ROOT / "own_key.json"):
             for path in [key] if key else [card.parent / "rsa_d_key.txt", ROOT / "rsa_d_key.txt"]:

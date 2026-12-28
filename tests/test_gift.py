@@ -169,3 +169,8 @@ def test_repeats_are_the_same_gift_only_for_gen_6():
     assert len(later) == 264
     assert a.same_gift("oras", first, "x") == a.same_gift("oras", later, "x") != a.same_gift("oras", later, "y")
     assert a.same_gift("sm", first, "x") != a.same_gift("sm", later, "x")
+
+
+def test_a_bare_card_can_be_for_one_version(tmp_path):
+    bare = bytes(264)
+    assert mg.full_from_card(bare, "xy", 1)[0] == 1 and mg.full_from_card(bare, "xy")[0] == 3

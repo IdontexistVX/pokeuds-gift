@@ -7,8 +7,8 @@ prepares the gift once, using [PokeUDS](https://github.com/Gr3nSkyDragon/PokeUDS
 
     Wonder Card --(PC: make_gift.py)--> gift pack on the SD card --(Flipper app)--> Wi-Fi board --(beacons)--> 3DS
 
-**Works on hardware (2026-12-27):** a Moon v1.2 cartridge and a retail Ultra Sun v1.2, with the patches below. Sun, Ultra
-Moon, Omega Ruby and Alpha Sapphire should work in theory, but are not tried yet.
+**Works on hardware (2026-12-27):** an Omega Ruby cartridge, and with the patches below a Moon v1.2 cartridge and a retail
+Ultra Sun v1.2. X, Y, Alpha Sapphire, Sun and Ultra Moon should work in theory, but are not tried yet.
 
 ## PC setup
 
@@ -102,12 +102,12 @@ load the board and start counting the time, with no radio errors, and the board'
 
        .venv/bin/python tools/make_gift.py usum "0667 USUM - Ultra Shiny Poipole (ENG).wc7full"
 
-   Or make every card the six games can receive (needs a clone of EventsGallery in `gallery/`):
+   Or make every card the eight games can receive (needs a clone of EventsGallery in `gallery/`):
 
        .venv/bin/python tools/make_all.py
 
    They come out as `packs/Ultra Sun/English/Store Distribution/...`: game, language, how it was given out.
-   `--game or`, `as`, `sun`, `moon`, `us` or `um` makes only that game's.
+   `--game x`, `y`, `or`, `as`, `sun`, `moon`, `us` or `um` makes only that game's.
 3. Copy the game folders in `packs/` to `SD Card/apps_data/pokeuds_gift/`. A pack copied there on its own shows under "Other Gifts".
 4. On the Flipper, open PokeUDS Gift, wait for the warning's countdown and **hold OK** (first time only; delete
    `apps_data/pokeuds_gift/.warning_read` to see it again). Then:
@@ -128,7 +128,7 @@ load the board and start counting the time, with no radio errors, and the board'
 | The 3DS finds it, then refuses it | The save may already have had this card (most are one per save). |
 | `make_gift.py`: no signing key | `patch_game.py --new-key`; see "Making a patch" |
 
-## Omega Ruby and Alpha Sapphire
+## X, Y, Omega Ruby and Alpha Sapphire
 
 Their gifts are sent the same way, but only with checksums. About half of the known cards exist only without the
 "full file" a distributor sends. `make_gift.py` rebuilds it: for all 422 official full files, that gives the same bytes
@@ -137,7 +137,7 @@ are one gift, saved once as a male and once as a female. A gift repeated weekly 
 
 ## Where the categories come from
 
-`tools/distributions.py` (Gen 7) and `tools/distributions6.py` (Omega Ruby and Alpha Sapphire) list how each card was given out, from Bulbapedia's Generation VII lists
+`tools/distributions.py` (Gen 7) and `tools/distributions6.py` (X, Y, Omega Ruby and Alpha Sapphire) list how each card was given out, from Bulbapedia's Generation VII lists
 ([American codes](https://bulbapedia.bulbagarden.net/wiki/List_of_American_region_serial_code_event_Pok%C3%A9mon_distributions_in_Pok%C3%A9mon_Sun%2C_Moon%2C_Ultra_Sun%2C_and_Ultra_Moon),
 [European codes](https://bulbapedia.bulbagarden.net/wiki/List_of_PAL_region_serial_code_event_Pok%C3%A9mon_distributions_in_Pok%C3%A9mon_Sun%2C_Moon%2C_Ultra_Sun%2C_and_Ultra_Moon),
 [Japanese codes](https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_region_serial_code_event_Pok%C3%A9mon_distributions_in_Pok%C3%A9mon_Sun%2C_Moon%2C_Ultra_Sun%2C_and_Ultra_Moon),
