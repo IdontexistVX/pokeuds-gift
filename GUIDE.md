@@ -7,8 +7,8 @@ prepares the gift once, using [PokeUDS](https://github.com/Gr3nSkyDragon/PokeUDS
 
     Wonder Card --(PC: make_gift.py)--> gift pack on the SD card --(Flipper app)--> Wi-Fi board --(beacons)--> 3DS
 
-**Works on hardware (2026-12-27):** a retail Ultra Sun v1.2 and a Moon v1.2 cartridge, with the patches below. Sun and
-Ultra Moon are not tried yet.
+**Works on hardware (2026-12-27):** a Moon v1.2 cartridge and a retail Ultra Sun v1.2, with the patches below. Sun and
+Ultra Moon should work in theory, but are not tried yet.
 
 ## PC setup
 
@@ -24,7 +24,7 @@ On Windows, use `.venv\Scripts\python` for `.venv/bin/python`, and the board's `
 
 Sun/Moon and USUM only accept gifts signed with Nintendo's private key, which this project does not have. Instead,
 your own game is patched to check gifts against this project's public key (`shared_key.txt`), which the released gifts are
-signed for. The patches for Ultra Sun and Moon v1.2 are ready in `dist/luma`; for the others, make one as below. It works only on a 3DS with Luma3DS and this patch,
+signed for. The patches for Moon and Ultra Sun v1.2 are ready in `dist/luma`; for the others, make one as below. It works only on a 3DS with Luma3DS and this patch,
 made from the game version you play (v1.2 for all four). Every game needs its own patch. Back up the save with Checkpoint first.
 
 1. In GodMode9, dump the decompressed code of your game: open the game's NCCH (`.app`, or the cartridge's

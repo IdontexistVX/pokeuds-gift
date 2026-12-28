@@ -10,10 +10,13 @@ this app can send you gifts: everybody's patch uses the same key.
 
 | game | patch | tried on a real 3DS |
 |---|---|---|
-| Ultra Sun | in the release | yes, works |
+| Sun | [make it from your own game](GUIDE.md#making-a-patch) | not yet, should work in theory |
 | Moon | in the release | yes, works |
-| Sun | [make it from your own game](GUIDE.md#making-a-patch) | not yet |
-| Ultra Moon | [make it from your own game](GUIDE.md#making-a-patch) | not yet |
+| Ultra Sun | in the release | yes, works |
+| Ultra Moon | [make it from your own game](GUIDE.md#making-a-patch) | not yet, should work in theory |
+
+**Sun and Ultra Moon should work in theory:** they use the same gift format and signature check as Moon and Ultra Sun, and
+their gifts are already in the release. Nobody has tried them on a real 3DS yet, and each needs its own patch.
 
 All downloads are on the [Releases page](../../releases/latest).
 
@@ -30,8 +33,8 @@ You need a 3DS with [Luma3DS](https://3ds.hacks.guide/) and your own copy of the
    **Mystery Gift > Receive Gift > Get via Local Wireless**. Your friend picks your game and a gift, and presses OK.
 4. Continue the game and collect the gift from the **delivery person in a Pokemon Center**.
 
-To undo it, delete `code.ips` from the game's folder in `/luma/titles/`: Ultra Sun is `00040000001B5000`, Moon is
-`0004000000175E00`. While the patch is on, the game does not accept local gifts signed by Nintendo.
+To undo it, delete `code.ips` from the game's folder in `/luma/titles/`: Moon is `0004000000175E00`, Ultra Sun is
+`00040000001B5000`. While the patch is on, the game does not accept local gifts signed by Nintendo.
 
 ## I want to send gifts
 
