@@ -14,16 +14,13 @@ gifts. X, Y, Omega Ruby and Alpha Sapphire need nothing on the 3DS; the others n
 | Y | none needed | not yet, should work in theory |
 | Omega Ruby | none needed | yes, works |
 | Alpha Sapphire | none needed | not yet, should work in theory |
-| Sun | in the release | not yet, should work in theory |
+| Sun | in the release | yes, works |
 | Moon | in the release | yes, works |
 | Ultra Sun | in the release | yes, works |
 | Ultra Moon | in the release, **a best guess** | not yet, see below |
 
 **X, Y and Alpha Sapphire should work in theory:** they take gifts exactly as Omega Ruby does. None of the four signs its
 gifts, so there is nothing to patch. Nobody has tried these three on a real 3DS yet.
-
-**Sun should work in theory:** its patch was made from a real copy of Sun v1.2, and came out identical to Moon's. Nobody has
-received a gift with it yet.
 
 **Ultra Moon's patch is a best guess:** it is a copy of Ultra Sun's, because Sun and Moon turned out to need the same one. It has not
 been checked against a real copy of Ultra Moon, so it may crash the game; back up your save first. **If you have Ultra Moon and this
@@ -76,7 +73,7 @@ that key and where it goes, no game code.
 The project's private key is not published. To sign your own gifts, make your own key pair with
 `patch_game.py --new-key`; then only games with *your* patch take them.
 
-**Can you help?** If you own X, Y, Alpha Sapphire, Sun or Ultra Moon, please try a gift and open an issue saying how it went,
+**Can you help?** If you own X, Y, Alpha Sapphire or Ultra Moon, please try a gift and open an issue saying how it went,
 whether it worked or not. If a patch fails, make one from your own game and attach the `code.ips`. Never upload the dumped game code itself.
 
 ## Credits and licence

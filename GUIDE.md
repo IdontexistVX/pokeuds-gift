@@ -7,8 +7,8 @@ prepares the gift once, using [PokeUDS](https://github.com/Gr3nSkyDragon/PokeUDS
 
     Wonder Card --(PC: make_gift.py)--> gift pack on the SD card --(Flipper app)--> Wi-Fi board --(beacons)--> 3DS
 
-**Works on hardware (2026-12-27):** an Omega Ruby cartridge, and with the patches below a Moon v1.2 cartridge and a retail
-Ultra Sun v1.2. X, Y, Alpha Sapphire, Sun and Ultra Moon should work in theory, but are not tried yet.
+**Works on hardware (2026-12-28):** an Omega Ruby cartridge, and with the patches below Sun v1.2, a Moon v1.2 cartridge and a retail
+Ultra Sun v1.2. X, Y, Alpha Sapphire and Ultra Moon should work in theory, but are not tried yet.
 
 ## PC setup
 
