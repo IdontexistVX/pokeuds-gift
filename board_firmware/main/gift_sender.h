@@ -9,6 +9,7 @@
 #define SENDER_MIN_INTERVAL_US 5000
 
 typedef struct {
+    uint8_t board; /* LINK_BOARD_... */
     uint8_t channel;
     uint8_t count;
     uint32_t interval_us;

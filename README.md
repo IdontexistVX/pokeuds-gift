@@ -49,7 +49,8 @@ To undo it, delete `code.ips` from the game's folder in `/luma/titles/`: Sun is 
 
 ## I want to send gifts
 
-You need a Flipper Zero with an SD card and the official Wi-Fi Developer Board (ESP32-S2).
+You need a Flipper Zero with an SD card, and either the official Wi-Fi Developer Board (ESP32-S2) or, new and still in testing,
+a [BW16 board](GUIDE.md#using-a-bw16-instead) (RTL8720DN). The app finds out which one is attached.
 
 1. **App:** copy the `.fap` for your firmware to `SD Card/apps/GPIO/`. `pokeuds_gift_official.fap` is for official
    firmware (API 88.2, tested on 1.5.1), `pokeuds_gift_momentum.fap` for Momentum dev (API 87.1). For others, [build it](GUIDE.md#rebuilding).

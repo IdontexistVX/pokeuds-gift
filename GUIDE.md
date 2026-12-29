@@ -74,6 +74,24 @@ This replaces what is on the board now (Black Magic, Marauder...), so the backup
 
 To go back: step 2, then `write-flash 0x0 board_backup.bin`.
 
+### Using a BW16 instead
+
+New in v1.7. It was tried on one BW16 board made for the Flipper: a PC heard its beacons, but no gift received by a 3DS has been reported yet.
+The 3DS has only 2.4 GHz Wi-Fi, so the BW16's 5 GHz is not used. This firmware replaces what is on the BW16; keep a way to put that back
+(a flash dump, or its maker's web updater) before you start.
+
+`pokeuds_gift_board_bw16.bin`, in the [v1.7 test release](../../releases/tag/v1.7) with the app that goes with it, is a whole flash image for address 0, for any flash tool for the RTL8720DN (AmebaD). Realtek's own tool, which
+comes with its [Arduino boards package](https://github.com/ambiot/ambd_arduino), takes the image as three files:
+
+    head -c 4500 pokeuds_gift_board_bw16.bin > km0_boot_all.bin
+    tail -c +16385 pokeuds_gift_board_bw16.bin | head -c 4456 > km4_boot_all.bin
+    tail -c +24577 pokeuds_gift_board_bw16.bin > km0_km4_image2.bin
+    cp .../ameba_d_tools/1.1.3/tools/linux/image_tool/imgtool_flashloader_amebad.bin .
+    .../ameba_d_tools/1.1.3/upload_image_tool_linux "$PWD" /dev/ttyUSB0 "Ai-Thinker BW16 (RTL8720DN)" Enable Disable 1500000
+
+A board made for the Flipper just plugs in. Otherwise wire Flipper 13 (TX) to PB2, 14 (RX) to PB1, and GND to GND; PA8 and PA7 work too. If no board
+answers, the app switches the Flipper's 5V pin on until it is closed. Attach only one board at a time: both use the same pins.
+
 ### 3. Put the app on the Flipper
 
 The files in `dist/` are on the Releases page, or [build them](#rebuilding).
@@ -122,7 +140,7 @@ load the board and start counting the time, with no radio errors, and the board'
 
 | what you see | try |
 |---|---|
-| Wi-Fi board not answering | Reseat the board; press its RESET; the LED must be blue. Is this firmware on it? |
+| Wi-Fi board not answering | Unplug the board and plug it in again; the LED must be blue. Is this firmware on it? |
 | Sending, but the 3DS finds nothing | Move closer and search again, for a minute. Is the card for USUM? |
 | The 3DS finds it, then sticks (at 66, say) | The patch is missing, off, or for another version or key. |
 | The 3DS finds it, then refuses it | The save may already have had this card (most are one per save). |
@@ -151,7 +169,8 @@ distribution, and the store named for English is the US one. To move a gift, edi
 
     (cd flipper_app && ../.venv/bin/ufbt)   # for the SDK that `ufbt update` last fetched
     podman run --rm --security-opt label=disable -v "$PWD":/project -w /project/board_firmware docker.io/espressif/idf:release-v5.4 bash -c 'idf.py build && cd build && esptool.py --chip esp32s2 merge_bin -o /project/dist/pokeuds_gift_board_esp32s2.bin @flash_args'
+    tools/build_bw16.sh                     # the BW16 firmware; its first lines say what it needs
     .venv/bin/python -m pytest -q tests
 
-`flipper_app/` is the app, `board_firmware/` the board, `tools/make_gift.py` the PC side, `upstream/` a copy of
+`flipper_app/` is the app, `board_firmware/` the ESP32-S2 board, `board_firmware_bw16/` the BW16, `tools/make_gift.py` the PC side, `upstream/` a copy of
 PokeUDS. Everything here is AGPL-3.0.

@@ -22,9 +22,11 @@ enum {
     LINK_PING = 0x06, /* -> STATUS; also keeps the broadcast alive */
     /* board -> Flipper */
     LINK_ACK = 0x80, /* command u8, error u8 */
-    LINK_INFO = 0x81, /* protocol u8, firmware major u8, minor u8 */
+    LINK_INFO = 0x81, /* protocol u8, firmware major u8, minor u8, board u8 (left out by the ESP32-S2) */
     LINK_STATUS = 0x86, /* running u8, fragment u8, beacons sent u32, beacons failed u32 */
 };
+
+enum { LINK_BOARD_ESP32 = 0, LINK_BOARD_BW16 = 1 };
 
 enum { LINK_OK = 0, LINK_ERR_ARG = 1, LINK_ERR_STATE = 2, LINK_ERR_MEMORY = 3, LINK_ERR_RADIO = 4 };
 

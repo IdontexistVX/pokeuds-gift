@@ -50,6 +50,11 @@ int main(int argc, char** argv) {
 
     say(LINK_HELLO, NULL, 0, 0);
     assert(to_app.type == LINK_INFO && to_app.payload[0] == LINK_PROTO);
+    assert(to_app.length == 3); /* what the released ESP32 firmware answers */
+    s.board = LINK_BOARD_BW16;
+    say(LINK_HELLO, NULL, 0, 0);
+    assert(to_app.type == LINK_INFO && to_app.length == 4 && to_app.payload[0] == LINK_PROTO);
+    assert(to_app.payload[3] == LINK_BOARD_BW16);
     assert(say(LINK_START, NULL, 0, 0) == LINK_ERR_STATE);
     uint8_t begin[10] = {h.channel, h.frame_count};
     link_put_u32(begin + 2, h.interval_us);

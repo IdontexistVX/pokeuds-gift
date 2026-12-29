@@ -71,8 +71,8 @@ void sender_handle(Sender* s, const LinkParser* m, int64_t now) {
     uint8_t error;
     switch(m->type) {
     case LINK_HELLO: {
-        const uint8_t info[3] = {LINK_PROTO, 1, 0};
-        reply(s, LINK_INFO, info, sizeof(info));
+        const uint8_t info[4] = {LINK_PROTO, 1, 0, s->board};
+        reply(s, LINK_INFO, info, s->board ? 4 : 3); /* the ESP32 board's firmware never said which it is */
         return;
     }
     case LINK_PING: {

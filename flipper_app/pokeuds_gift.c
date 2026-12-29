@@ -8,6 +8,7 @@
 #include <gui/gui.h>
 #include <input/input.h>
 #include <notification/notification_messages.h>
+#include <power/power_service/power.h>
 #include <storage/storage.h>
 
 #include "dex.h"
@@ -20,6 +21,7 @@
 #define REPLY_MS        500
 #define HELLO_TRIES     8
 #define HELLO_REPLY_MS  400
+#define POWERED_TRIES   12 /* a board that was just switched on has to start first */
 #define GATE_SECONDS    5
 #define GATE_READ       PACK_DIR "/.warning_read" /* exists once the warning was accepted */
 
@@ -29,6 +31,7 @@ typedef struct {
     Screen screen;
     PackHeader pack;
     char way[32];
+    const char* board; /* the one that answered; NULL while looking for it */
     uint8_t uploaded;
     uint8_t fragment;
     uint32_t sent;
@@ -48,6 +51,7 @@ typedef struct {
     ViewPort* view_port;
     FuriStreamBuffer* rx;
     FuriHalSerialHandle* serial;
+    bool powered; /* this app switched the 5V pin on */
     LinkParser parser;
     uint8_t tx[LINK_MAX_PAYLOAD + LINK_OVERHEAD];
     uint8_t mpdu[PACK_MAX_MPDU + 1]; /* index byte, then the frame */
@@ -115,7 +119,12 @@ static void draw_screen(Canvas* canvas, const App* app) {
     case ScreenLoading:
         draw_title(canvas, m->pack.title, m->tick, false);
         draw_ball(canvas, 15, 31);
-        canvas_draw_str(canvas, 34, 28, "Loading the board");
+        if(m->board) {
+            snprintf(line, sizeof(line), "Loading the %s", m->board);
+            canvas_draw_str(canvas, 34, 28, line);
+        } else {
+            canvas_draw_str(canvas, 34, 28, "Finding the board");
+        }
         elements_progress_bar(
             canvas, 34, 33, 88, m->pack.frame_count ? (float)m->uploaded / m->pack.frame_count : 0);
         return;
@@ -262,9 +271,31 @@ static bool show_entry(App* app, Storage* storage, const char* path) {
     return ok;
 }
 
+static bool hello(App* app, int tries) {
+    for(int i = 0; i < tries; i++) {
+        send(app, LINK_HELLO, NULL, 0);
+        if(wait_for(app, LINK_INFO, HELLO_REPLY_MS)) return true;
+    }
+    return false;
+}
+
+/* Finds the board on pins 13/14, whichever it is; its INFO is left in the parser. */
+static bool find_board(App* app) {
+    if(hello(app, HELLO_TRIES)) return true;
+    if(app->powered) return false;
+    /* Many BW16 boards run on the 5V pin, which is off unless USB or an app powers it. */
+    Power* power = furi_record_open(RECORD_POWER);
+    if(!power_is_otg_enabled(power)) {
+        power_enable_otg(power, true);
+        app->powered = true;
+    }
+    furi_record_close(RECORD_POWER);
+    return app->powered && hello(app, POWERED_TRIES);
+}
+
 /* Loads the pack into the board and starts the broadcast. */
 static bool start_gift(App* app, Storage* storage, const char* path) {
-    UPDATE(app, m->uploaded = 0; m->fragment = 0; m->sent = m->failed = m->seconds = 0; m->screen = ScreenLoading);
+    UPDATE(app, m->board = NULL; m->uploaded = 0; m->fragment = 0; m->sent = m->failed = m->seconds = 0; m->screen = ScreenLoading);
     bool ok = false;
     File* file = storage_file_alloc(storage);
     do {
@@ -275,19 +306,16 @@ static bool start_gift(App* app, Storage* storage, const char* path) {
         }
         UPDATE(app, m->pack = pack);
 
-        bool hello = false;
-        for(int i = 0; i < HELLO_TRIES && !hello; i++) {
-            send(app, LINK_HELLO, NULL, 0);
-            hello = wait_for(app, LINK_INFO, HELLO_REPLY_MS);
-        }
-        if(!hello) {
-            fail(app, "Wi-Fi board not answering.", "Attached, with gift firmware?");
+        if(!find_board(app)) {
+            fail(app, "Wi-Fi board not answering.", "Unplug it, plug it in, retry.");
             break;
         }
         if(app->parser.length < 1 || app->parser.payload[0] != LINK_PROTO) {
             fail(app, "Board firmware is a", "different version.");
             break;
         }
+        const bool bw16 = app->parser.length >= 4 && app->parser.payload[3] == LINK_BOARD_BW16;
+        UPDATE(app, m->board = bw16 ? "BW16" : "ESP32");
 
         uint8_t begin[10] = {pack.channel, pack.frame_count};
         link_put_u32(begin + 2, pack.interval_us);
@@ -466,6 +494,11 @@ int32_t pokeuds_gift_app(void* unused) {
         furi_hal_serial_async_rx_stop(serial);
         furi_hal_serial_deinit(serial);
         furi_hal_serial_control_release(serial);
+        if(app->powered) {
+            Power* power = furi_record_open(RECORD_POWER);
+            power_enable_otg(power, false);
+            furi_record_close(RECORD_POWER);
+        }
         furi_stream_buffer_free(app->rx);
         furi_message_queue_free(app->input);
         furi_mutex_free(app->mutex);
