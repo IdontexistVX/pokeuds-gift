@@ -80,7 +80,7 @@ New in v1.7. It was tried on one BW16 board made for the Flipper, and a real 3DS
 The 3DS has only 2.4 GHz Wi-Fi, so the BW16's 5 GHz is not used. This firmware replaces what is on the BW16; keep a way to put that back
 (a flash dump, or its maker's web updater) before you start.
 
-`pokeuds_gift_board_bw16.bin`, in the [v1.7 test release](../../releases/tag/v1.7) with the app that goes with it, is a whole flash image for address 0, for any flash tool for the RTL8720DN (AmebaD). Realtek's own tool, which
+`pokeuds_gift_board_bw16.bin`, on the [Releases page](../../releases/latest), is a whole flash image for address 0, for any flash tool for the RTL8720DN (AmebaD). Realtek's own tool, which
 comes with its [Arduino boards package](https://github.com/ambiot/ambd_arduino), takes the image as three files:
 
     head -c 4500 pokeuds_gift_board_bw16.bin > km0_boot_all.bin
