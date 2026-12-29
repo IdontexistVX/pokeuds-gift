@@ -49,7 +49,7 @@ To undo it, delete `code.ips` from the game's folder in `/luma/titles/`: Sun is 
 
 ## I want to send gifts
 
-You need a Flipper Zero with an SD card, and either the official Wi-Fi Developer Board (ESP32-S2) or, new and still in testing,
+You need a Flipper Zero with an SD card, and either the official Wi-Fi Developer Board (ESP32-S2) or, new in v1.7,
 a [BW16 board](GUIDE.md#using-a-bw16-instead) (RTL8720DN). The app finds out which one is attached.
 
 1. **App:** copy the `.fap` for your firmware to `SD Card/apps/GPIO/`. `pokeuds_gift_official.fap` is for official

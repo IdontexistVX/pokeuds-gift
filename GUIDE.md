@@ -76,7 +76,7 @@ To go back: step 2, then `write-flash 0x0 board_backup.bin`.
 
 ### Using a BW16 instead
 
-New in v1.7. It was tried on one BW16 board made for the Flipper: a PC heard its beacons, but no gift received by a 3DS has been reported yet.
+New in v1.7. It was tried on one BW16 board made for the Flipper, and a real 3DS received a gift from it in Pokemon Sun.
 The 3DS has only 2.4 GHz Wi-Fi, so the BW16's 5 GHz is not used. This firmware replaces what is on the BW16; keep a way to put that back
 (a flash dump, or its maker's web updater) before you start.
 
