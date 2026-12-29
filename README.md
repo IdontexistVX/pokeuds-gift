@@ -53,7 +53,7 @@ You need a Flipper Zero with an SD card, and either the official Wi-Fi Developer
 a [BW16 board](GUIDE.md#using-a-bw16-instead) (RTL8720DN). The app finds out which one is attached.
 
 1. **App:** copy the `.fap` for your firmware to `SD Card/apps/GPIO/`. `pokeuds_gift_official.fap` is for official
-   firmware (API 88.2, tested on 1.5.1), `pokeuds_gift_momentum.fap` for Momentum dev (API 87.1). For others, [build it](GUIDE.md#rebuilding).
+   firmware (API 88.2, tested on 1.5.1), for anything else, see the release notes or [build it](GUIDE.md#rebuilding).
 2. **Gifts:** unpack `flipper_gifts.zip` onto the Flipper's SD card. It makes `apps_data/pokeuds_gift/`, with 3,486 gifts
    sorted by game, language and how they were given out.
 3. **Board:** put `pokeuds_gift_board_esp32s2.bin` on the Wi-Fi board; see [the guide](GUIDE.md#2-put-the-firmware-on-the-wi-fi-board).

@@ -3,7 +3,7 @@
  *   0x00 "UDSP"  0x04 version u8 (2)  0x05 channel u8  0x06 frame count u8  0x07 kind u8 (PackKind)
  *   0x08 beacon interval us u32       0x0C dwell us u32 (how long each frame is repeated)
  *   0x10 title, 32 bytes, NUL-padded ASCII   0x30 game, 16 bytes, NUL-padded ASCII
- *   0x40 where it was given out, 32 bytes, NUL-padded ASCII   0x60 National Dex number u16 (0: none)
+ *   0x40 where it was given out, 32 bytes, NUL-padded ASCII   0x60 species number u16 (0: none)
  *   0x62 Wonder Card ID u16   0x64 zeros
  *   0x70 frames: length u16, MPDU     end: CRC-32 (zlib) u32 of everything before it
  */
@@ -17,7 +17,7 @@
 #define PACK_MIN_MPDU    36
 #define PACK_MAX_MPDU    512
 
-typedef enum { PackTest, PackPokemon, PackItem, PackBattlePoints, PackBeans } PackKind;
+typedef enum { PackOther, PackCreature, PackItem, PackBattlePoints, PackBeans } PackKind;
 
 typedef struct {
     uint8_t kind;

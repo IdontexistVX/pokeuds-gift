@@ -103,7 +103,7 @@ Copy with qFlipper's file manager (or a card reader):
 | `dist/pokeuds_gift_official_88.2.fap` | `SD Card/apps/GPIO/` |
 | the folders in `packs/` | `SD Card/apps_data/pokeuds_gift/` |
 
-`pokeuds_gift_official_88.2.fap` is for official firmware (tested on 1.5.1); `pokeuds_gift.fap` is built for Momentum (API 87.1). If the
+`pokeuds_gift_official.fap` is for official firmware (API 88.2, tested on 1.5.1). If the
 Flipper says the API does not match, rebuild (below).
 
 ### 4. Check it
@@ -129,7 +129,7 @@ load the board and start counting the time, with no radio errors, and the board'
 3. Copy the game folders in `packs/` to `SD Card/apps_data/pokeuds_gift/`. A pack copied there on its own shows under "Other Gifts".
 4. On the Flipper, open PokeUDS Gift, wait for the warning's countdown and **hold OK** (first time only; delete
    `apps_data/pokeuds_gift/.warning_read` to see it again). Then:
-   - Left/Right picks the game, then the language's Rotom Dex; OK opens it.
+   - Left/Right picks the game, then the language; OK opens it.
    - In a Dex, Left/Right changes how the gifts were given out (stores first); Up/Down and OK choose a gift.
    - Its entry shows the Dex number, card number and where it was given out. OK sends; leave it on while the 3DS receives.
 5. On the 3DS, with wireless on and within a metre or two: start the game and, on its **main menu** (before

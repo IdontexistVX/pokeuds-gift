@@ -6,7 +6,9 @@ App(
     requires=["gui", "dialogs", "storage", "notification"],
     stack_size=4 * 1024,
     fap_category="GPIO",
-    fap_version=(1, 7),
+    fap_version=(1, 8),
     fap_icon="icon.png",
-    fap_description="Broadcasts 3DS Pokemon Mystery Gifts through the Wi-Fi board",
+    fap_description="Sends Mystery Gifts to 3DS games through a Wi-Fi board",
+    fap_author="IdontexistVX",
+    fap_weburl="https://github.com/IdontexistVX/pokeuds-gift",
 )

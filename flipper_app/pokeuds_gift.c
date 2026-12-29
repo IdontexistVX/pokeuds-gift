@@ -57,20 +57,19 @@ typedef struct {
     uint8_t mpdu[PACK_MAX_MPDU + 1]; /* index byte, then the frame */
 } App;
 
-static void draw_ball(Canvas* canvas, int x, int y) {
-    canvas_draw_disc(canvas, x, y, 9);
+/* A wrapped present, 19 pixels wide, around this point. */
+static void draw_present(Canvas* canvas, int x, int y) {
+    canvas_draw_circle(canvas, x - 4, y - 7, 2); /* the bow */
+    canvas_draw_circle(canvas, x + 4, y - 7, 2);
+    canvas_draw_box(canvas, x - 9, y - 4, 19, 5); /* the lid */
+    canvas_draw_box(canvas, x - 8, y + 2, 17, 8);
     canvas_set_color(canvas, ColorWhite);
-    canvas_draw_box(canvas, x - 9, y + 1, 19, 9); /* the lower half */
+    canvas_draw_box(canvas, x - 1, y - 4, 3, 14); /* the ribbon */
     canvas_set_color(canvas, ColorBlack);
-    canvas_draw_circle(canvas, x, y, 9);
-    canvas_draw_line(canvas, x - 9, y, x + 9, y);
-    canvas_draw_disc(canvas, x, y, 3);
-    canvas_set_color(canvas, ColorWhite);
-    canvas_draw_disc(canvas, x, y, 1);
-    canvas_set_color(canvas, ColorBlack);
+    canvas_draw_line(canvas, x, y - 6, x, y + 9);
 }
 
-/* Radio waves leaving the ball to the right. */
+/* Radio waves leaving the present to the right. */
 static void draw_waves(Canvas* canvas, int x, int y, uint32_t tick) {
     const int shown = (tick / 3) % 4;
     for(int wave = 0; wave < shown; wave++) {
@@ -118,7 +117,7 @@ static void draw_screen(Canvas* canvas, const App* app) {
         return;
     case ScreenLoading:
         draw_title(canvas, m->pack.title, m->tick, false);
-        draw_ball(canvas, 15, 31);
+        draw_present(canvas, 15, 31);
         if(m->board) {
             snprintf(line, sizeof(line), "Loading the %s", m->board);
             canvas_draw_str(canvas, 34, 28, line);
@@ -130,20 +129,14 @@ static void draw_screen(Canvas* canvas, const App* app) {
         return;
     case ScreenSending: {
         draw_title(canvas, m->pack.title, m->tick, false);
-        draw_ball(canvas, 11, 31);
+        draw_present(canvas, 11, 31);
         draw_waves(canvas, 11, 31, m->tick);
-        if(m->pack.kind == PackTest) {
-            canvas_draw_str(canvas, 46, 24, "Radio test only");
-            snprintf(line, sizeof(line), "Beacons: %lu", m->sent);
-            canvas_draw_str(canvas, 46, 34, line);
-        } else {
-            canvas_draw_str(canvas, 46, 24, "Mystery Gift");
-            canvas_draw_str(canvas, 46, 34, "> Receive Gift");
-        }
+        canvas_draw_str(canvas, 46, 24, "Mystery Gift");
+        canvas_draw_str(canvas, 46, 34, "> Receive Gift");
         if(m->failed) {
             snprintf(line, sizeof(line), "Radio errors: %lu", m->failed);
             canvas_draw_str(canvas, 46, 44, line);
-        } else if(m->pack.kind != PackTest) {
+        } else {
             canvas_draw_str(canvas, 46, 44, "> Local Wireless");
         }
         elements_button_left(canvas, "Gifts");
@@ -154,7 +147,7 @@ static void draw_screen(Canvas* canvas, const App* app) {
     }
     case ScreenEntry:
         draw_title(canvas, m->pack.title, m->tick, false);
-        draw_ball(canvas, 13, 26);
+        draw_present(canvas, 13, 26);
         if(m->pack.species) {
             snprintf(line, sizeof(line), "No. %03u   Card %04u", m->pack.species, m->pack.card);
         } else {
@@ -256,7 +249,7 @@ static bool check_pack(App* app, File* file, PackHeader* pack) {
            storage_file_seek(file, PACK_HEADER_SIZE, true);
 }
 
-/* Shows the gift's Dex entry; false: an error instead. */
+/* Shows the gift's details; false: an error instead. */
 static bool show_entry(App* app, Storage* storage, const char* path) {
     File* file = storage_file_alloc(storage);
     PackHeader pack;
@@ -369,7 +362,7 @@ static bool run_gate(App* app) {
     }
 }
 
-/* One gift, from its Dex entry, until Back is pressed. */
+/* One gift, from its details, until Back is pressed. */
 static void run_gift(App* app, Storage* storage, NotificationApp* notifications, const char* path) {
     furi_message_queue_reset(app->input);
     show_entry(app, storage, path);

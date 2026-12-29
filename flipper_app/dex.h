@@ -1,4 +1,4 @@
-/* The gift browser: game cartridges, then a Rotom Dex per language, then its gifts, a tab per way they were given out.
+/* The gift browser: game cartridges, then a card reader per language, then its gifts, a tab per way they were given out.
  *
  *   <root>/<game>/<language>/<way>/<gift>.udsp     packs lying loose at any level are listed as "Other Gifts"
  *

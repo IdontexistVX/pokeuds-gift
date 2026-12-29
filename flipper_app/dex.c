@@ -10,7 +10,7 @@
 #define ROWS        4
 #define ROW_HEIGHT  12
 #define LOOSE       "Other Gifts"
-#define EXTRA       "radio_test.udsp"
+#define NO_GIFT     "radio_test.udsp" /* in older gift folders */
 
 typedef struct {
     char name[MAX_FOLDERS][32];
@@ -36,8 +36,6 @@ struct Dex {
     Gift* gifts;
     uint16_t gift_count, gift_size, selected, top;
     char name[256]; /* scratch */
-    uint8_t steps;
-    bool extra; /* also list EXTRA */
 };
 
 static const char* chosen(const Folders* folders) {
@@ -60,8 +58,8 @@ static void folder_of(Dex* dex, Page page, FuriString* path) {
     if(page >= PageGifts) append(path, &dex->ways);
 }
 
-static bool is_pack(const Dex* dex, const char* name) {
-    if(!dex->extra && strcmp(name, EXTRA) == 0) return false;
+static bool is_pack(const char* name) {
+    if(strcmp(name, NO_GIFT) == 0) return false;
     const size_t length = strlen(name);
     return name[0] != '.' && length > 5 && strcmp(name + length - 5, ".udsp") == 0;
 }
@@ -83,7 +81,7 @@ static void read_folders(Dex* dex, const FuriString* path, Folders* out) {
     if(storage_dir_open(dir, furi_string_get_cstr(path))) {
         while(storage_dir_read(dir, &info, dex->name, sizeof(dex->name))) {
             if(!file_info_is_dir(&info)) {
-                out->loose |= is_pack(dex, dex->name);
+                out->loose |= is_pack(dex->name);
             } else if(dex->name[0] != '.' && strlen(dex->name) < sizeof(out->name[0]) &&
                       out->count < MAX_FOLDERS - 1) {
                 int at = out->count++;
@@ -104,7 +102,7 @@ static uint16_t count_packs(Dex* dex, const FuriString* path) {
     FileInfo info;
     if(storage_dir_open(dir, furi_string_get_cstr(path))) {
         while(storage_dir_read(dir, &info, dex->name, sizeof(dex->name)))
-            count += !file_info_is_dir(&info) && is_pack(dex, dex->name);
+            count += !file_info_is_dir(&info) && is_pack(dex->name);
     }
     storage_dir_close(dir);
     storage_file_free(dir);
@@ -141,7 +139,7 @@ static void forget_gifts(Dex* dex) {
     dex->gift_count = dex->gift_size = dex->selected = dex->top = 0;
 }
 
-/* Dex order; items, which have no number, come last. */
+/* By number; items, which have no number, come last. */
 static bool gift_before(const Gift* a, const Gift* b) {
     const uint16_t number_a = a->species ? a->species : UINT16_MAX;
     const uint16_t number_b = b->species ? b->species : UINT16_MAX;
@@ -174,7 +172,7 @@ static void read_gifts(Dex* dex) {
     FileInfo info;
     if(storage_dir_open(dir, furi_string_get_cstr(path))) {
         while(dex->gift_count < MAX_GIFTS && storage_dir_read(dir, &info, dex->name, sizeof(dex->name))) {
-            if(file_info_is_dir(&info) || !is_pack(dex, dex->name)) continue;
+            if(file_info_is_dir(&info) || !is_pack(dex->name)) continue;
             furi_string_cat_printf(path, "/%s", dex->name);
             uint8_t head[PACK_HEADER_SIZE];
             PackHeader pack;
@@ -199,7 +197,6 @@ static void read_games(Dex* dex) {
     FuriString* path = furi_string_alloc_set(dex->root);
     read_folders(dex, path, &dex->games);
     furi_string_free(path);
-    if(dex->extra && dex->games.loose) dex->games.selected = dex->games.count - 1;
     look_inside(dex);
 }
 
@@ -238,19 +235,6 @@ static void open_gifts(Dex* dex) {
     read_gifts(dex);
 }
 
-static bool stepped(Dex* dex, InputKey key) {
-    static const uint8_t steps[] = {
-        InputKeyUp, InputKeyUp, InputKeyDown, InputKeyDown, InputKeyLeft, InputKeyRight, InputKeyLeft, InputKeyRight};
-    if(key == steps[dex->steps]) {
-        dex->steps++;
-    } else {
-        dex->steps = key != InputKeyUp ? 0 : dex->steps == 2 ? 2 : 1;
-    }
-    if(dex->steps < COUNT_OF(steps)) return false;
-    dex->steps = 0;
-    return true;
-}
-
 DexAction dex_input(Dex* dex, const InputEvent* event) {
     if(event->type != InputTypeShort && event->type != InputTypeRepeat) return DexStay;
     const InputKey key = event->key;
@@ -260,11 +244,6 @@ DexAction dex_input(Dex* dex, const InputEvent* event) {
     if(dex->page != PageGifts) {
         Folders* shown = dex->page == PageGames ? &dex->games : &dex->languages;
         if(sideways && flip(shown, key)) look_inside(dex);
-        if(dex->page == PageGames && event->type == InputTypeShort && stepped(dex, key)) {
-            dex->extra = true;
-            read_games(dex);
-            return DexStay;
-        }
         if(key == InputKeyBack) {
             if(dex->page == PageGames) return DexExit;
             const uint8_t language = dex->languages.selected;
@@ -392,7 +371,7 @@ static void draw_emblem(Canvas* canvas, const char* game, int x, int y) {
             canvas_draw_line(canvas, x + 1 + thick, y + 1, x + 4 + thick, y + 4);
         }
     } else {
-        canvas_draw_str_aligned(canvas, x, y + 4, AlignCenter, AlignBottom, "NINTENDO 3DS");
+        canvas_draw_str_aligned(canvas, x, y + 4, AlignCenter, AlignBottom, "3DS");
         return;
     }
     for(int side = -1; side <= 1; side += 2) {
@@ -414,38 +393,13 @@ static void draw_cartridge(Canvas* canvas, const Dex* dex) {
     draw_label(canvas, 33, chosen(&dex->games), dex->inside, on_loose(&dex->games) ? "gift" : "language");
 }
 
-static void draw_eye(Canvas* canvas, int x, int look, bool shut) {
-    canvas_set_color(canvas, ColorWhite);
-    if(shut) {
-        canvas_draw_line(canvas, x - 5, 16, x + 5, 16);
-        return;
-    }
-    canvas_draw_disc(canvas, x, 15, 5);
-    canvas_set_color(canvas, ColorBlack);
-    canvas_draw_disc(canvas, x + look, 15, 2);
-    canvas_set_color(canvas, ColorWhite);
-    canvas_draw_dot(canvas, x + look + 1, 14);
-}
-
-/* The Rotom Dex of Alola: a spike on its head, two eyes over the screen, and lightning arms. */
-static void draw_rotom_dex(Canvas* canvas, const Dex* dex, uint32_t tick) {
-    for(int i = 0; i < 9; i++) canvas_draw_line(canvas, 64 - i, i, 64 + i, i);
+/* A card reader with an antenna and a light, its screen showing the language. */
+static void draw_reader(Canvas* canvas, const Dex* dex) {
+    canvas_draw_box(canvas, 93, 0, 3, 10);
     canvas_draw_rbox(canvas, 22, 7, 84, 57, 7);
-    for(int thick = 0; thick < 2; thick++) {
-        for(int side = -1; side <= 1; side += 2) {
-            const int x = side < 0 ? 0 : 127, y = 17 + thick;
-            canvas_draw_line(canvas, x - side * 21, y + 5, x - side * 14, y);
-            canvas_draw_line(canvas, x - side * 14, y, x - side * 14, y + 6);
-            canvas_draw_line(canvas, x - side * 14, y + 6, x - side * 6, y - 3);
-        }
-    }
-    const int look = tick % 64 < 10 ? -2 : tick % 64 > 50 ? 2 : 0;
-    const bool shut = tick % 40 < 2;
-    draw_eye(canvas, 46, look, shut);
-    draw_eye(canvas, 82, look, shut);
     canvas_set_color(canvas, ColorWhite);
-    canvas_draw_line(canvas, 61, 18, 64, 20); /* its smile */
-    canvas_draw_line(canvas, 64, 20, 67, 18);
+    canvas_draw_disc(canvas, 34, 15, 3);
+    for(int y = 12; y <= 18; y += 3) canvas_draw_line(canvas, 46, y, 82, y);
     canvas_draw_rbox(canvas, 28, 24, 72, 32, 3);
     const int dots = dex->languages.count, left = 64 - (dots * 7 - 3) / 2;
     for(int i = 0; i < dots; i++) {
@@ -460,7 +414,7 @@ static void draw_rotom_dex(Canvas* canvas, const Dex* dex, uint32_t tick) {
 }
 
 static void draw_gifts(Canvas* canvas, const Dex* dex, uint32_t tick) {
-    static const uint8_t* const icons[] = {icon_radio, icon_ball, icon_item, icon_bp, icon_bean};
+    static const uint8_t* const icons[] = {icon_radio, icon_card, icon_item, icon_bp, icon_bean};
     draw_title(canvas, chosen(&dex->ways), tick, dex->ways.count > 1);
     const bool bar = dex->gift_count > ROWS;
     for(int row = 0; row < ROWS && dex->top + row < dex->gift_count; row++) {
@@ -495,7 +449,7 @@ void dex_draw(Canvas* canvas, Dex* dex, uint32_t tick) {
         draw_cartridge(canvas, dex);
         if(dex->games.count > 1) draw_flip_arrows(canvas);
     } else if(dex->page == PageLanguages) {
-        draw_rotom_dex(canvas, dex, tick);
+        draw_reader(canvas, dex);
         if(dex->languages.count > 1) draw_flip_arrows(canvas);
     } else {
         draw_gifts(canvas, dex, tick);
